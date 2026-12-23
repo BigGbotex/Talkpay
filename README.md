@@ -134,8 +134,10 @@ tool calls; measured parser eval.
 
 ## Trust / no-custody
 
-TalkPay never holds keys. Production flow is SEP-7: the payer approves
-in their own wallet. The MCP server prepares *unsigned* XDR and warns
+Voice input uses the Web Speech API (en-NG; Chrome/Edge best, typing fallback everywhere). TalkPay never holds keys. The web app supports **real Freighter connect +
+signing on testnet** (@stellar/freighter-api: connect, network guard,
+Pay with Freighter for the same atomic split) with Friendbot demo wallets
+as no-install fallback; SEP-7 links let any other wallet approve. The MCP server prepares *unsigned* XDR and warns
 the human to review before signing. Duplicate/partial payments are
 visible via muxed-address reconciliation; invoice memos are public
 on-chain (muxed addresses avoid putting details in memos).
@@ -151,7 +153,7 @@ revenue splits trustless without a custody contract.
 
 LLM parser with larger Pidgin eval set → funded-USDC demo + path
 payments (pay XLM, receive USDC) → WhatsApp/Telegram bot front-end →
-mainnet via wallet-connect (SEP-7/SEP-10).
+mainnet via wallet-connect (SEP-7/SEP-10; Freighter testnet connect already live).
 
 ## License
 
