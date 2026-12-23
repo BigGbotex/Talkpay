@@ -1,14 +1,32 @@
-# TalkPay 💸
+# TalkPay 💸🇳🇬
 
-**Type am like you talk am.** Pidgin-first invoicing for African
-freelancers: type an invoice in English or Nigerian Pidgin, get a Stellar
-payment request (link + QR + WhatsApp share), split revenue with your
-collaborator **atomically in one transaction**, and verify settlement
-on-chain. Humans use the web app; AI agents use the MCP server.
+### Type am like you talk am.
 
-> "Invoice Amara $50 for logo, split 70/30 with Tunde"
-> → parsed invoice → SEP-7 request → one tx, two payment ops (35 / 15)
-> → Horizon-verified receipt
+[![Stellar testnet](https://img.shields.io/badge/Stellar-testnet%20live-7D00FF)](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079)
+[![Pidgin eval](https://img.shields.io/badge/Pidgin%20eval-59%2F60%20(98.3%25)-008751)](scripts/eval-corpus.json)
+[![MCP](https://img.shields.io/badge/MCP-agent%20tools-000000)](mcp/README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**[▶ Live demo](https://biggbotex.github.io/Talkpay/)** ·
+**[🧾 Atomic-split proof tx](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079)** ·
+**[🤖 MCP tools for agents](mcp/README.md)**
+
+100M+ people do business in Nigerian Pidgin — over chat, in voice notes,
+in "abeg charge am" messages. No Stellar invoice tool speaks their
+language. **TalkPay does.**
+
+Type an invoice the way you'd say it. TalkPay parses it, turns it into a
+Stellar payment request (link + QR + WhatsApp share), splits the money
+with your collaborator **atomically — both shares, one transaction, one
+hash** — and verifies settlement on-chain. Humans use the web app.
+AI agents use the MCP server. Nobody holds anybody's keys.
+
+> 🗣️ *"Invoice Amara $50 for logo, split 70/30 with Tunde"*
+> → parsed invoice → SEP-7 request + QR → **one tx, two payment ops
+> (35 / 15)** → Horizon-verified receipt ✅
+>
+> 🗣️ *"Abeg charge Tunde 20 dollars for video work"* — understood too.
+> 59/60 on our Pidgin eval corpus.
 
 Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
 2026 mixtape tracks: **Agents got wallets** (MCP invoice tools) +
