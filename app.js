@@ -44,11 +44,82 @@ function esc(s) {
   );
 }
 
+// --- Live preview + step tracker (driven by real parser output) ----------
+function setStep(n) {
+  document.querySelectorAll(".steps li").forEach((li) => {
+    const s = Number(li.dataset.step);
+    li.classList.toggle("done", s <= n);
+    li.querySelector(".step-dot").textContent = s <= n ? "✓" : String(s);
+  });
+}
+function fmtAmt(v, cur) {
+  if (v == null) return "—";
+  const n = Number(v);
+  const num = Number.isInteger(n) ? n.toLocaleString("en-US") : String(n);
+  return cur === "NGN" ? `₦${num}` : `${num} ${cur}`;
+}
+function titleCase(s) {
+  return String(s ?? "").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el, target, cur) {
+  if (target == null || reducedMotion) { el.textContent = fmtAmt(target, cur); return; }
+  const from = Number(el.dataset.v || 0);
+  const t0 = performance.now();
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / 650);
+    const eased = 1 - Math.pow(1 - k, 3);
+    const v = from + (Number(target) - from) * eased;
+    el.textContent = fmtAmt(Number.isInteger(Number(target)) ? Math.round(v) : v.toFixed(2), cur);
+    if (k < 1) requestAnimationFrame(tick);
+    else el.dataset.v = String(target);
+  };
+  requestAnimationFrame(tick);
+}
+function updatePreview(invoice, parts) {
+  const cur = invoice.currency ?? "USD";
+  countUp($("pvTotal"), invoice.amount, cur);
+  const pv = document.getElementById("preview");
+  pv.classList.remove("flash"); void pv.offsetWidth; pv.classList.add("flash");
+  $("pvPurpose").textContent =
+    [titleCase(invoice.memo), invoice.recipient].filter(Boolean).join(" · ") || "Invoice";
+  const minePct = invoice.split ? invoice.split.minePct : 100;
+  $("pvMinePct").textContent = `${minePct}%`;
+  countUp($("pvMineAmt"), parts.mine, cur);
+  $("pvMineBar").style.width = `${minePct}%`;
+  $("pvFrom").textContent = invoice.recipient ? `${invoice.recipient} (Payer)` : "— not found yet";
+  if (invoice.split) {
+    $("pvTheirsWrap").style.display = "";
+    $("pvTheirPct").textContent = `${invoice.split.theirPct}%`;
+    $("pvTheirName").textContent = invoice.split.with;
+    countUp($("pvTheirAmt"), parts.theirs, cur);
+    $("pvTheirBar").style.width = `${invoice.split.theirPct}%`;
+    $("pvSplit").textContent =
+      `You (${minePct}% / ${fmtAmt(parts.mine, cur)}) · ` +
+      `${invoice.split.with} (${invoice.split.theirPct}% / ${fmtAmt(parts.theirs, cur)})`;
+  } else {
+    $("pvTheirsWrap").style.display = "none";
+    $("pvSplit").textContent = `You (100% / ${fmtAmt(parts.mine, cur)}) — no split`;
+  }
+  $("pvFoot").textContent =
+    invoice.amount != null
+      ? "Atomic settlement ready · verified back from Horizon after payment"
+      : "Type an amount make TalkPay see am — no guessing";
+}
+$("connectBtn").addEventListener("click", () => {
+  document.getElementById("settlement").scrollIntoView({ behavior: "smooth" });
+  $("connectNote").innerHTML =
+    "<strong>Honest demo:</strong> no real wallet connect here — generate Friendbot-funded " +
+    "testnet demo wallets below. In production the payer approves the SEP-7 link in their own wallet; TalkPay never holds keys.";
+});
+
 // --- 1. Parse -------------------------------------------------------------
 function doParse() {
   const invoice = parseInvoice($("instruction").value);
   lastInvoice = invoice;
   const parts = splitAmounts(invoice.amount, invoice.split);
+  updatePreview(invoice, parts);
+  setStep(1);
   $("parsed").innerHTML = `
     <dl class="kv">
       <dt>Payer</dt><dd>${esc(invoice.recipient ?? "— not found, type it below")}</dd>
@@ -156,6 +227,7 @@ function doRequest() {
   $("qr").innerHTML = "";
   new window.QRCode($("qr"), { text: link, width: 180, height: 180 });
   $("requestOut").hidden = false;
+  setStep(2);
   saveInvoice({
     id: invoiceId,
     baseAccount: base,
@@ -288,6 +360,7 @@ $("payBtn").addEventListener("click", async () => {
     const fetched = await server.transactions().transaction(result.hash).call();
     const ops = await server.operations().forTransaction(result.hash).call();
     const verification = verifyPaymentOps(ops.records, payments);
+    setStep(verification.ok ? 4 : 3);
     $("receipt").innerHTML = `
       <p class="ok">✅ Paid &amp; verified on Stellar testnet (atomic, one tx)</p>
       <dl class="kv">
