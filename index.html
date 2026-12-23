@@ -40,13 +40,15 @@
         <label for="instruction">Invoice instruction</label>
         <div class="ta-wrap">
           <textarea id="instruction" rows="3">Make Bola pay 75 USDC for flyer design, share am 60/40 with Chidi</textarea>
-          <span class="ta-icons" aria-hidden="true">🎙 <b>AI</b></span>
+          <span class="ta-icons"><button type="button" id="micBtn" class="mic-btn" title="Talk am — voice input (Chrome/Edge)" aria-label="Voice input">🎙</button> <b>AI</b></span>
         </div>
         <div class="chips">
           <button type="button" class="chip" data-example="Invoice Amara $50 for logo, split 70/30 with Tunde">Invoice Amara $50 for logo, split 70/30 with Tunde</button>
           <button type="button" class="chip" data-example="Abeg charge Tunde 20 dollars for video work">Abeg charge Tunde 20 dollars for video work</button>
           <button type="button" class="chip" data-example="Charge Emeka ₦50,000 for photoshoot">Charge Emeka ₦50,000 for photoshoot</button>
         </div>
+        <p class="muted small chip-hint">…or type your own — try: “Charge Ngozi $120 for branding, split 50/50 with Emeka”. Examples na just shortcut; TalkPay dey parse any Pidgin/English invoice you type or talk.</p>
+        <p class="wallet-status" id="voiceStatus" aria-live="polite"></p>
         <button id="parseBtn" class="primary">✦ Parse Invoice</button>
         <div id="parsed" class="parsed" aria-live="polite"></div>
         <p class="muted small">Parser is rule-based and honest: unknown fields come back empty for you to fill — TalkPay no dey guess. Measured 59/60 on a 60-phrase Pidgin/English eval corpus in the repo.</p>
@@ -129,11 +131,13 @@
       <section class="card" id="settlement">
         <h2>3 · Demo settlement (testnet only)</h2>
         <p class="warn">⚠️ Demo wallets are generated in your browser and funded by Friendbot with worthless testnet XLM. Never paste a mainnet secret key anywhere.</p>
-        <p class="muted" id="connectNote">No wallet connect needed for the demo: generate testnet demo wallets here. Production hands the SEP-7 link to the payer's own wallet.</p>
+        <p class="muted" id="connectNote">Connect Freighter (testnet) with the nav button to pay from your own wallet, or generate Friendbot-funded demo wallets — no install needed. TalkPay never holds your keys either way.</p>
+        <p class="wallet-status" id="walletStatus" aria-live="polite"></p>
         <button id="walletBtn">Generate + fund demo wallets</button>
         <button id="trustBtn" disabled>Add USDC trustlines</button>
         <div id="wallets" class="wallets" aria-live="polite"></div>
         <button id="payBtn" class="primary" disabled>Pay invoice on testnet (atomic split)</button>
+        <button id="freighterPayBtn" class="primary freighter-pay" disabled>Pay with Freighter (atomic split)</button>
         <div id="receipt" class="receipt" aria-live="polite"></div>
         <p class="muted">USDC settlement needs testnet USDC from the <a href="https://faucet.circle.com" target="_blank" rel="noopener">Circle faucet</a> (captcha, cannot be scripted). Without it, TalkPay settles in XLM at a sourced Horizon order-book quote — labelled, never faked.</p>
       </section>
@@ -152,6 +156,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.4.0/dist/stellar-sdk.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="app.js"></script>
 </body>
