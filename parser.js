@@ -162,6 +162,8 @@ export function splitStroops(amount, split) {
 
 /** Split an amount by percentage (numeric convenience wrapper). */
 export function splitAmounts(amount, split) {
+  if (amount == null) return null;
+  if (!split) return { mine: Number(amount), theirs: 0 };
   const s = splitStroops(amount, split);
   if (!s) return null;
   return { mine: Number(s.mine), theirs: Number(s.theirs) };
