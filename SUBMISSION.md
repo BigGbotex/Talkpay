@@ -27,11 +27,11 @@ asset-exact, with a receipt and explorer link. Invoice lifecycle
 (unpaid/partial/paid/overpaid) is polled from Horizon. No custody:
 TalkPay never holds keys; the MCP server prepares unsigned XDR only.
 
-Working today: Pidgin/English parser measured at 59/60 (98.3%) on a
+Working today: voice input (Web Speech API, en-NG, Chrome/Edge) + Pidgin/English parser measured at 59/60 (98.3%) on a
 60-phrase eval corpus in the repo (rule-based, labelled honestly — an
 LLM front-end with the same schema is next); SEP-7 + muxed addresses;
 Circle testnet USDC trustlines and asset-exact verification; atomic
-split settlement; MCP server (parse_invoice, create_payment_request,
+split settlement; real Freighter connect + sign on testnet (demo wallets as fallback); MCP server (parse_invoice, create_payment_request,
 check_payment, prepare_atomic_split) with a passing smoke test; CI
 running tests + eval; one-command CLI demo.
 
@@ -43,7 +43,7 @@ USDC path is complete; Circle's faucet captcha can't be scripted, so
 the scripted demo settles in quoted XLM — labelled, never faked.)
 
 Roadmap: LLM parser + bigger Pidgin eval, funded-USDC demo + path
-payments, WhatsApp bot, mainnet via wallet-connect.
+payments, WhatsApp bot, mainnet via wallet-connect (Freighter testnet already live).
 
 ## Links to fill in before submitting
 - GitHub repo: https://github.com/BigGbotex/Talkpay
