@@ -37,6 +37,13 @@ let demoPayer = null;
 let demoMe = null;
 let demoCollaborator = null;
 let lastInvoice = null;
+// Freighter (real wallet connect, testnet only). Address persists in
+// localStorage but is only shown as connected after Freighter itself
+// confirms it via getAddress() — never a fake connected state.
+const LS_FREIGHTER = "talkpay-freighter-address";
+let freighterAddress = null;
+let freighterAvailable = null; // null=unknown, true/false after check
+const freighterApi = () => window.freighterApi || null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -77,6 +84,7 @@ function countUp(el, target, cur) {
   requestAnimationFrame(tick);
 }
 function updatePreview(invoice, parts) {
+  parts = parts || { mine: null, theirs: null };
   const cur = invoice.currency ?? "USD";
   countUp($("pvTotal"), invoice.amount, cur);
   const pv = document.getElementById("preview");
@@ -106,11 +114,166 @@ function updatePreview(invoice, parts) {
       ? "Atomic settlement ready · verified back from Horizon after payment"
       : "Type an amount make TalkPay see am — no guessing";
 }
+// --- Freighter wallet connect (real, testnet-only) -------------------------
+const truncAddr = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+function setWalletStatus(html, cls = "") {
+  const el = $("walletStatus");
+  el.innerHTML = html;
+  el.className = `wallet-status ${cls}`;
+}
+function renderConnectBtn() {
+  const btn = $("connectBtn");
+  btn.classList.toggle("connected", Boolean(freighterAddress));
+  if (freighterAddress) {
+    btn.innerHTML = `<i class="dot"></i> ${esc(truncAddr(freighterAddress))}`;
+    btn.title = `Freighter connected (testnet): ${freighterAddress} — click to disconnect`;
+  } else if (freighterAvailable === false) {
+    btn.textContent = "Install Freighter";
+    btn.title = "Freighter extension not detected — demo wallets below need no install";
+  } else {
+    btn.textContent = "▣ Connect Wallet";
+    btn.title = "Connect Freighter (Stellar testnet)";
+  }
+  $("freighterPayBtn").disabled = !freighterAddress;
+}
+async function freighterNetworkOk(api) {
+  const details = await api.getNetworkDetails();
+  if (details?.error) throw new Error(details.error.message || "Could not read Freighter network");
+  const pass = details?.networkPassphrase;
+  const net = details?.network;
+  return { ok: pass === Networks.TESTNET || net === "TESTNET", network: net || pass || "unknown" };
+}
+function warnWrongNetwork(network) {
+  setWalletStatus(
+    `⚠️ <strong>Freighter is on ${esc(network)}, TalkPay demo is testnet-only.</strong> ` +
+      `Open Freighter → network selector → switch to <strong>Testnet</strong>, then reconnect. Nothing was signed.`,
+    "warn",
+  );
+  document.getElementById("settlement").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+}
+async function checkFreighter() {
+  const api = freighterApi();
+  if (!api?.isConnected) { freighterAvailable = false; renderConnectBtn(); return; }
+  try {
+    const { isConnected, error } = await api.isConnected();
+    freighterAvailable = Boolean(isConnected) && !error;
+  } catch { freighterAvailable = false; }
+  if (freighterAvailable && localStorage.getItem(LS_FREIGHTER)) {
+    try {
+      const { address, error } = await api.getAddress();
+      if (!error && address && address === localStorage.getItem(LS_FREIGHTER)) {
+        freighterAddress = address;
+        setWalletStatus(`✅ Freighter connected: <code>${esc(address)}</code> (testnet). You can pay the atomic split from your own wallet below.`, "ok");
+      } else {
+        localStorage.removeItem(LS_FREIGHTER);
+      }
+    } catch { localStorage.removeItem(LS_FREIGHTER); }
+  }
+  renderConnectBtn();
+}
+async function connectFreighter() {
+  const api = freighterApi();
+  if (!api?.requestAccess || freighterAvailable === false) {
+    setWalletStatus(
+      `Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a> ` +
+        `to pay from your own testnet wallet — or use the Friendbot demo wallets below, no install needed.`,
+      "warn",
+    );
+    document.getElementById("settlement").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    return;
+  }
+  const btn = $("connectBtn");
+  btn.disabled = true;
+  btn.textContent = "Connecting…";
+  try {
+    const { isConnected, error: connErr } = await api.isConnected();
+    if (connErr || !isConnected) {
+      freighterAvailable = false;
+      setWalletStatus(`Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a> — or use the demo wallets below.`, "warn");
+      return;
+    }
+    const { address, error } = await api.requestAccess();
+    if (error) throw new Error(error.message || "Freighter access was declined");
+    if (!address) throw new Error("Freighter returned no address — unlock it and try again");
+    const net = await freighterNetworkOk(api);
+    freighterAddress = address;
+    localStorage.setItem(LS_FREIGHTER, address);
+    if (!net.ok) { warnWrongNetwork(net.network); return; }
+    setWalletStatus(`✅ Freighter connected: <code>${esc(address)}</code> (testnet). Pay the atomic split from your own wallet with “Pay with Freighter” below.`, "ok");
+    document.getElementById("settlement").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  } catch (err) {
+    setWalletStatus(`Connect failed: ${esc(err.message)}. Demo wallets below still work.`, "warn");
+  } finally {
+    btn.disabled = false;
+    renderConnectBtn();
+  }
+}
+function disconnectFreighter() {
+  freighterAddress = null;
+  localStorage.removeItem(LS_FREIGHTER);
+  setWalletStatus("Freighter disconnected from TalkPay (local state cleared; revoke site access inside Freighter if you want). Demo wallets still work.", "");
+  renderConnectBtn();
+}
 $("connectBtn").addEventListener("click", () => {
-  document.getElementById("settlement").scrollIntoView({ behavior: "smooth" });
-  $("connectNote").innerHTML =
-    "<strong>Honest demo:</strong> no real wallet connect here — generate Friendbot-funded " +
-    "testnet demo wallets below. In production the payer approves the SEP-7 link in their own wallet; TalkPay never holds keys.";
+  if (freighterAddress) disconnectFreighter();
+  else connectFreighter();
+});
+
+
+// --- Voice input (Web Speech API, en-NG; browser-dependent, no fake state) --
+let recognition = null;
+let listening = false;
+function setVoiceStatus(html, cls = "") {
+  const el = $("voiceStatus");
+  el.innerHTML = html;
+  el.className = `wallet-status ${cls}`;
+}
+$("micBtn").addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setVoiceStatus("🎙 Voice input no dey this browser — use Chrome or Edge make you fit talk am. Typing still works full-time.", "warn");
+    return;
+  }
+  if (listening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = "en-NG";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  let finalText = "";
+  recognition.onstart = () => {
+    listening = true;
+    $("micBtn").classList.add("listening");
+    $("micBtn").textContent = "⏹";
+    setVoiceStatus("🎙 Dey listen… talk your invoice, e.g. “Invoice Amara fifty dollars for logo, split seventy thirty with Tunde”.", "ok");
+  };
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (const result of event.results) {
+      if (result.isFinal) finalText += result[0].transcript;
+      else interim += result[0].transcript;
+    }
+    $("instruction").value = (finalText + interim).trim();
+  };
+  recognition.onerror = (event) => {
+    const msg = event.error === "not-allowed" || event.error === "service-not-allowed"
+      ? "Microphone permission denied — allow mic access for this site, or type am instead."
+      : event.error === "no-speech"
+        ? "I no hear anything — try again, talk clear near the mic."
+        : `Voice input error (${event.error}) — typing still works.`;
+    setVoiceStatus(`🎙 ${msg}`, "warn");
+  };
+  recognition.onend = () => {
+    listening = false;
+    $("micBtn").classList.remove("listening");
+    $("micBtn").textContent = "🎙";
+    if (finalText.trim()) {
+      $("instruction").value = finalText.trim();
+      setVoiceStatus(`✅ Heard: “${esc(finalText.trim())}” — parsing am now.`, "ok");
+      doParse();
+    }
+  };
+  try { recognition.start(); }
+  catch { setVoiceStatus("🎙 Voice input could not start — typing still works.", "warn"); }
 });
 
 // --- 1. Parse -------------------------------------------------------------
@@ -131,6 +294,7 @@ function doParse() {
   if (invoice.recipient) $("recipientName").value = invoice.recipient;
   if (invoice.amount != null) $("amount").value = invoice.amount;
   if (invoice.currency === "USDC") $("asset").value = "USDC";
+  else if (invoice.currency === "USD") $("asset").value = "XLM";
   $("memo").value = `TalkPay: ${invoice.memo ?? "invoice"}`.slice(0, 28);
 }
 $("parseBtn").addEventListener("click", doParse);
@@ -308,78 +472,139 @@ $("trustBtn").addEventListener("click", async () => {
   }
 });
 
-$("payBtn").addEventListener("click", async () => {
+// Shared atomic-split preparation for demo-wallet AND Freighter payment.
+// Destinations: issuer = destination field (or demo issuer), collaborator =
+// demo collaborator wallet. Split without a collaborator address is an
+// honest error, never a guessed address.
+async function prepareSplitPayment(sourceAddress) {
   const amount = Number($("amount").value.trim());
   const assetCode = $("asset").value;
-  const memo = $("memo").value.trim().slice(0, 28);
-  if (!demoPayer || !(amount > 0)) {
-    alert("Generate demo wallets and check the amount first.");
-    return;
+  const memo = ($("memo").value.trim() || "TalkPay: invoice").slice(0, 28);
+  if (!(amount > 0)) throw new Error("Check the amount first — e must pass 0.");
+  const issuer = $("destination").value.trim() || demoMe?.publicKey();
+  if (!/^G[A-Z2-7]{55}$/.test(issuer || "")) {
+    throw new Error("Enter your Stellar address (issuer) above, or generate demo wallets to fill it in.");
   }
+  const split = lastInvoice?.split;
+  if (split && !demoCollaborator) {
+    throw new Error(`This invoice splits with ${split.with}, but no collaborator address yet — generate demo wallets (creates one) so both shares land atomically.`);
+  }
+  let totalUnits = amount;
+  let quoteNote = "";
+  if (assetCode === "XLM" && (lastInvoice?.currency === "USD" || lastInvoice?.currency === "USDC")) {
+    const quote = await fetchXlmQuote(amount);
+    totalUnits = quote.xlmAmount;
+    quoteNote =
+      `<dt>Quote</dt><dd>$${amount} = ${quote.xlmAmount} XLM @ ${quote.xlmPerUsd} XLM/USD ` +
+      `(${esc(quote.source)}, ${esc(quote.quotedAt)}) — XLM fallback, labelled</dd>`;
+  }
+  let sourceAccount;
+  try {
+    sourceAccount = await server.loadAccount(sourceAddress);
+  } catch {
+    throw new Error(`Payer account ${truncAddr(sourceAddress)} not found on testnet — fund it with testnet XLM first (Friendbot).`);
+  }
+  if (assetCode === "USDC") {
+    const line = sourceAccount.balances.find(
+      (b) => b.asset_code === "USDC" && b.asset_issuer === USDC_TESTNET_ISSUER,
+    );
+    const bal = line ? Number(line.balance) : 0;
+    if (bal < amount) {
+      throw new Error(
+        `Payer holds ${bal} testnet USDC (need ${amount})${line ? "" : " and has no USDC trustline"}. ` +
+        `Fund at faucet.circle.com, or switch settlement asset to XLM for the quoted fallback. No fake USDC here.`,
+      );
+    }
+  }
+  const asset = assetCode === "USDC" ? USDC : Asset.native();
+  let payments;
+  if (split) {
+    const shares = splitStroops(totalUnits, split);
+    payments = [
+      { to: issuer, amount: shares.mine, asset: assetCode, label: `Me ${split.minePct}%` },
+      { to: demoCollaborator.publicKey(), amount: shares.theirs, asset: assetCode, label: `${split.with} ${split.theirPct}%` },
+    ];
+  } else {
+    payments = [{ to: issuer, amount: String(totalUnits), asset: assetCode, label: "Issuer" }];
+  }
+  const builder = new TransactionBuilder(sourceAccount, {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  });
+  payments.forEach((pay) =>
+    builder.addOperation(Operation.payment({ destination: pay.to, asset, amount: pay.amount })),
+  );
+  builder.addMemo(Memo.text(memo));
+  return { tx: builder.setTimeout(120).build(), payments, assetCode, quoteNote };
+}
+
+async function showReceipt(result, payments, assetCode, quoteNote, via) {
+  const fetched = await server.transactions().transaction(result.hash).call();
+  const ops = await server.operations().forTransaction(result.hash).call();
+  const verification = verifyPaymentOps(ops.records, payments);
+  setStep(verification.ok ? 4 : 3);
+  $("receipt").innerHTML = `
+    <p class="ok">✅ Paid &amp; verified on Stellar testnet (atomic, one tx, via ${esc(via)})</p>
+    <dl class="kv">
+      ${quoteNote}
+      ${payments.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(p.amount)} ${assetCode} → <code>${esc(p.to)}</code></dd>`).join("")}
+      <dt>Memo</dt><dd>${esc(fetched.memo ?? "—")}</dd>
+      <dt>Verification</dt><dd>asset-exact op check: ${verification.ok ? "PASS" : "FAIL"}</dd>
+      <dt>Tx hash</dt><dd><code>${esc(result.hash)}</code></dd>
+      <dt>Explorer</dt><dd><a href="https://stellar.expert/explorer/testnet/tx/${esc(result.hash)}" target="_blank" rel="noopener">View on Stellar Expert (testnet)</a></dd>
+    </dl>`;
+  refreshInvoices().catch(() => {});
+}
+const errDetail = (err) =>
+  err?.response?.data?.extras?.result_codes
+    ? JSON.stringify(err.response.data.extras.result_codes)
+    : err.message;
+
+$("payBtn").addEventListener("click", async () => {
+  if (!demoPayer) { alert("Generate demo wallets first."); return; }
   $("payBtn").disabled = true;
   $("receipt").textContent = "Preparing atomic split payment…";
   try {
-    let totalUnits = amount;
-    let quoteNote = "";
-    if (assetCode === "XLM" && lastInvoice?.currency === "USD") {
-      const quote = await fetchXlmQuote(amount);
-      totalUnits = quote.xlmAmount;
-      quoteNote =
-        `<dt>Quote</dt><dd>$${amount} = ${quote.xlmAmount} XLM @ ${quote.xlmPerUsd} XLM/USD ` +
-        `(${esc(quote.source)}, ${esc(quote.quotedAt)})</dd>`;
-    }
-    if (assetCode === "USDC") {
-      const account = await server.loadAccount(demoPayer.publicKey());
-      const line = account.balances.find(
-        (b) => b.asset_code === "USDC" && b.asset_issuer === USDC_TESTNET_ISSUER,
-      );
-      const bal = line ? Number(line.balance) : 0;
-      if (bal < amount) {
-        throw new Error(
-          `Payer holds ${bal} testnet USDC (need ${amount}). Add trustlines, fund payer at faucet.circle.com, or switch settlement asset to XLM for the quoted fallback. No fake USDC here.`,
-        );
-      }
-    }
-    const asset = assetCode === "USDC" ? USDC : Asset.native();
-    const split = lastInvoice?.split;
-    let payments;
-    if (split) {
-      const shares = splitStroops(totalUnits, split);
-      payments = [
-        { to: demoMe.publicKey(), amount: shares.mine, asset: assetCode, label: `Me ${split.minePct}%` },
-        { to: demoCollaborator.publicKey(), amount: shares.theirs, asset: assetCode, label: `${split.with} ${split.theirPct}%` },
-      ];
-    } else {
-      payments = [{ to: demoMe.publicKey(), amount: String(totalUnits), asset: assetCode, label: "Issuer" }];
-    }
-    const result = await submit(
-      demoPayer,
-      payments.map((p) => Operation.payment({ destination: p.to, asset, amount: p.amount })),
-      memo,
-    );
-    const fetched = await server.transactions().transaction(result.hash).call();
-    const ops = await server.operations().forTransaction(result.hash).call();
-    const verification = verifyPaymentOps(ops.records, payments);
-    setStep(verification.ok ? 4 : 3);
-    $("receipt").innerHTML = `
-      <p class="ok">✅ Paid &amp; verified on Stellar testnet (atomic, one tx)</p>
-      <dl class="kv">
-        ${quoteNote}
-        ${payments.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(p.amount)} ${assetCode} → <code>${esc(p.to)}</code></dd>`).join("")}
-        <dt>Memo</dt><dd>${esc(fetched.memo ?? "—")}</dd>
-        <dt>Verification</dt><dd>asset-exact op check: ${verification.ok ? "PASS" : "FAIL"}</dd>
-        <dt>Tx hash</dt><dd><code>${esc(result.hash)}</code></dd>
-        <dt>Explorer</dt><dd><a href="https://stellar.expert/explorer/testnet/tx/${esc(result.hash)}" target="_blank" rel="noopener">View on Stellar Expert (testnet)</a></dd>
-      </dl>`;
+    const { tx, payments, assetCode, quoteNote } = await prepareSplitPayment(demoPayer.publicKey());
+    tx.sign(demoPayer);
+    const result = await server.submitTransaction(tx);
+    await showReceipt(result, payments, assetCode, quoteNote, "demo wallet");
   } catch (err) {
-    const detail = err?.response?.data?.extras?.result_codes
-      ? JSON.stringify(err.response.data.extras.result_codes)
-      : err.message;
-    $("receipt").textContent = `Payment failed: ${detail}`;
+    $("receipt").textContent = `Payment failed: ${errDetail(err)}`;
   } finally {
     $("payBtn").disabled = false;
   }
 });
 
+$("freighterPayBtn").addEventListener("click", async () => {
+  const api = freighterApi();
+  if (!freighterAddress || !api?.signTransaction) {
+    setWalletStatus("Connect Freighter first (nav button, testnet). Demo wallets below also work.", "warn");
+    return;
+  }
+  $("freighterPayBtn").disabled = true;
+  $("receipt").textContent = "Preparing atomic split for Freighter…";
+  try {
+    const net = await freighterNetworkOk(api);
+    if (!net.ok) { warnWrongNetwork(net.network); $("receipt").textContent = "Payment not signed — Freighter network is not Testnet."; return; }
+    const { tx, payments, assetCode, quoteNote } = await prepareSplitPayment(freighterAddress);
+    $("receipt").textContent = "Approve the atomic split in Freighter…";
+    const { signedTxXdr, error } = await api.signTransaction(tx.toXDR(), {
+      networkPassphrase: Networks.TESTNET,
+      address: freighterAddress,
+    });
+    if (error) throw new Error(error.message || "Freighter signing was declined");
+    if (!signedTxXdr) throw new Error("Freighter returned no signed transaction");
+    const signed = TransactionBuilder.fromXDR(signedTxXdr, Networks.TESTNET);
+    const result = await server.submitTransaction(signed);
+    await showReceipt(result, payments, assetCode, quoteNote, "Freighter");
+  } catch (err) {
+    $("receipt").textContent = `Freighter payment failed: ${errDetail(err)}`;
+  } finally {
+    $("freighterPayBtn").disabled = !freighterAddress;
+  }
+});
+
 doParse();
 renderInvoices();
+checkFreighter();
