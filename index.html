@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TalkPay — Type am like you talk am. Pidgin invoices, settled on Stellar</title>
+  <meta name="description" content="Type an invoice in English or Nigerian Pidgin. TalkPay turns it into a Stellar payment request with atomic revenue splits and verifies settlement on-chain." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="badge">Stellar Hacks: Full Orbit · Testnet demo · Agents + New Dollars</div>
+    <h1>TalkPay</h1>
+    <p class="tagline">Type am like you talk am. <span>Invoice in English or Nigerian Pidgin → payment request → atomic split → settled &amp; verified on Stellar.</span></p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1 · Talk to the agent</h2>
+      <label for="instruction">Invoice instruction</label>
+      <textarea id="instruction" rows="2">Invoice Amara $50 for logo, split 70/30 with Tunde</textarea>
+      <div class="chips">
+        <button type="button" class="chip" data-example="Invoice Amara $50 for logo, split 70/30 with Tunde">Invoice Amara $50 for logo, split 70/30 with Tunde</button>
+        <button type="button" class="chip" data-example="Abeg charge Tunde 20 dollars for video work">Abeg charge Tunde 20 dollars for video work</button>
+        <button type="button" class="chip" data-example="Make Bola pay 75 USDC for flyer design, share am 60/40 with Chidi">Make Bola pay 75 USDC for flyer design, share am 60/40 with Chidi</button>
+        <button type="button" class="chip" data-example="Charge Emeka ₦50,000 for photoshoot">Charge Emeka ₦50,000 for photoshoot</button>
+      </div>
+      <button id="parseBtn" class="primary">Parse invoice</button>
+      <div id="parsed" class="parsed" aria-live="polite"></div>
+      <p class="muted">Parser is rule-based and honest: unknown fields come back empty for you to fill — TalkPay no dey guess. Measured on a 60-phrase Pidgin/English eval corpus in the repo.</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Payment request</h2>
+      <div class="grid">
+        <div>
+          <label for="recipientName">Payer name</label>
+          <input id="recipientName" type="text" placeholder="Amara" />
+        </div>
+        <div>
+          <label for="amount">Invoice amount</label>
+          <input id="amount" type="number" min="0" step="0.01" placeholder="50" />
+        </div>
+        <div>
+          <label for="asset">Settlement asset (testnet)</label>
+          <select id="asset">
+            <option value="XLM" selected>XLM (quoted from USD invoice)</option>
+            <option value="USDC">USDC (Circle testnet)</option>
+          </select>
+        </div>
+        <div>
+          <label for="memo">Memo (max 28 chars on-chain)</label>
+          <input id="memo" type="text" maxlength="28" placeholder="TalkPay: logo" />
+        </div>
+      </div>
+      <label for="destination">Your Stellar address — invoice issuer (testnet)</label>
+      <input id="destination" type="text" spellcheck="false" placeholder="G… (or generate demo wallets below)" />
+      <button id="requestBtn" class="primary">Generate payment request</button>
+      <div id="requestOut" class="request" hidden>
+        <div id="qr"></div>
+        <div>
+          <p><strong>SEP-7 payment link</strong> (opens a Stellar wallet):</p>
+          <a id="payLink" href="#" rel="noopener"></a>
+          <p class="muted" id="muxedInfo"></p>
+          <p><a id="whatsappLink" href="#" target="_blank" rel="noopener">Share on WhatsApp (Pidgin template)</a></p>
+          <p class="muted">The payer approves in their own wallet — TalkPay never holds mainnet keys. Each invoice gets its own muxed (M…) address, so payment reconciles itself, no memo wahala.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Demo settlement (testnet only)</h2>
+      <p class="warn">⚠️ Demo wallets are generated in your browser and funded by Friendbot with worthless testnet XLM. Never paste a mainnet secret key anywhere.</p>
+      <button id="walletBtn">Generate + fund demo wallets</button>
+      <button id="trustBtn" disabled>Add USDC trustlines</button>
+      <div id="wallets" class="wallets" aria-live="polite"></div>
+      <button id="payBtn" class="primary" disabled>Pay invoice on testnet (atomic split)</button>
+      <div id="receipt" class="receipt" aria-live="polite"></div>
+      <p class="muted">USDC settlement needs testnet USDC from the <a href="https://faucet.circle.com" target="_blank" rel="noopener">Circle faucet</a> (captcha, cannot be scripted). Without it, TalkPay settles in XLM at a sourced Horizon order-book quote — labelled, never faked.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · My invoices</h2>
+      <p class="muted">Saved in this browser (localStorage). Status is checked against Horizon payments to each invoice's muxed address: unpaid / partial / paid / overpaid.</p>
+      <button id="refreshInvoices">Refresh statuses from Horizon</button>
+      <div id="invoiceList" class="invoices" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <p>Built for Stellar Hacks: Full Orbit. TalkPay connects two 2026 mixtape tracks — <strong>Agents got wallets</strong> (MCP invoice tools in the repo) + <strong>New dollars</strong> (USDC settlement). Settlement + verification are real Stellar testnet transactions via Horizon.</p>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.4.0/dist/stellar-sdk.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
