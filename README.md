@@ -37,7 +37,7 @@ Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
 | Check | Where |
 |---|---|
 | Live app | [biggbotex.github.io/Talkpay](https://biggbotex.github.io/Talkpay/) |
-| Demo video | _90-second video — added at publish time (script in SUBMISSION.md)_ |
+| 🎬 Demo video | [Watch on YouTube (102s)](https://youtu.be/EYvA7GR9bWw) |
 | Atomic split proof tx | [`e5beead5…a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079) — see proof table below |
 | One-command demo | `npm install && npm run demo` (fresh testnet accounts, new proof tx) |
 | Tests + parser eval | `npm test` (parser/core tests + 60-phrase Pidgin eval) |
