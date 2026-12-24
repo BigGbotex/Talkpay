@@ -48,6 +48,7 @@ Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
 
 | Tx | What it proves |
 |---|---|
+| [`62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822`](https://stellar.expert/explorer/testnet/tx/62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822) | **Final-demo tx (24 Dec 2026, shown in demo video)**: $50 logo invoice, 70/30 atomic split — 308.8489635 XLM → issuer + 132.3638415 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6409477, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.8242561 XLM/USD (testnet order book, 2026-12-24) — XLM fallback, labelled. |
 | [`e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079) | **Atomic split**: $50 logo invoice, 70/30 — 312.9134925 XLM → issuer + 134.1057825 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6407756, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.9403855 XLM/USD (testnet order book, 2026-12-23). |
 | [`60facec5…9c46`](https://stellar.expert/explorer/testnet/tx/60facec5f63c9dc69b4789ab9e71cead4f5a2582d13f02bd659162aac4889c46) | Circle testnet USDC trustline (payer). Issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, verified against Circle + Stellar docs. |
 | [`03eeeff0…a5a`](https://stellar.expert/explorer/testnet/tx/03eeeff0d8db1c228aad0135ab957bb25497402840a08c8594b2430893a62a5a) | First MVP payment (15 XLM, single share) — superseded by the atomic split above. |
