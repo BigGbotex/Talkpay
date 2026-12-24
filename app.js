@@ -173,7 +173,9 @@ async function checkFreighter() {
 }
 async function connectFreighter() {
   const api = freighterApi();
-  if (!api?.requestAccess || freighterAvailable === false) {
+  // Re-check live: extension may have been injected after page load, so a
+  // stale freighterAvailable===false must not block a real connect attempt.
+  if (!api?.requestAccess) {
     setWalletStatus(
       `Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a> ` +
         `to pay from your own testnet wallet — or use the Friendbot demo wallets below, no install needed.`,
