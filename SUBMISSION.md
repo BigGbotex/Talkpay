@@ -55,7 +55,7 @@ payments, WhatsApp bot, mainnet via wallet-connect (Freighter testnet already li
 ## Links to fill in before submitting
 - GitHub repo: https://github.com/BigGbotex/Talkpay
 - Live demo URL: https://biggbotex.github.io/Talkpay/
-- Demo video: (record from script below)
+- Demo video: https://youtu.be/EYvA7GR9bWw
 
 ---
 
