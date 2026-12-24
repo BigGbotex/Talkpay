@@ -42,6 +42,13 @@ https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf
 USDC path is complete; Circle's faucet captcha can't be scripted, so
 the scripted demo settles in quoted XLM — labelled, never faked.)
 
+Final-demo tx (24 Dec 2026, made fresh for the demo video):
+62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822
+https://stellar.expert/explorer/testnet/tx/62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822
+($50 invoice at quoted 8.8242561 XLM/USD: 308.8489635 XLM to issuer +
+132.3638415 XLM to collaborator, one hash, ledger 6409477, memo
+TalkPay: logo, asset-exact verification PASS — XLM fallback, labelled.)
+
 Roadmap: LLM parser + bigger Pidgin eval, funded-USDC demo + path
 payments, WhatsApp bot, mainnet via wallet-connect (Freighter testnet already live).
 
