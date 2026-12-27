@@ -1,5 +1,5 @@
 /**
- * TalkPay — browser app. Type am like you talk am.
+ * TalkPay, browser app. Type am like you talk am.
  *
  * Flow: Pidgin/English instruction -> parsed invoice -> SEP-7 payment
  * request (link + QR + WhatsApp share, per-invoice muxed M... address)
@@ -39,7 +39,7 @@ let demoCollaborator = null;
 let lastInvoice = null;
 // Freighter (real wallet connect, testnet only). Address persists in
 // localStorage but is only shown as connected after Freighter itself
-// confirms it via getAddress() — never a fake connected state.
+// confirms it via getAddress(), never a fake connected state.
 const LS_FREIGHTER = "talkpay-freighter-address";
 let freighterAddress = null;
 let freighterAvailable = null; // null=unknown, true/false after check
@@ -60,7 +60,7 @@ function setStep(n) {
   });
 }
 function fmtAmt(v, cur) {
-  if (v == null) return "—";
+  if (v == null) return ", ";
   const n = Number(v);
   const num = Number.isInteger(n) ? n.toLocaleString("en-US") : String(n);
   return cur === "NGN" ? `₦${num}` : `${num} ${cur}`;
@@ -95,7 +95,7 @@ function updatePreview(invoice, parts) {
   $("pvMinePct").textContent = `${minePct}%`;
   countUp($("pvMineAmt"), parts.mine, cur);
   $("pvMineBar").style.width = `${minePct}%`;
-  $("pvFrom").textContent = invoice.recipient ? `${invoice.recipient} (Payer)` : "— not found yet";
+  $("pvFrom").textContent = invoice.recipient ? `${invoice.recipient} (Payer)` : ",  not found yet";
   if (invoice.split) {
     $("pvTheirsWrap").style.display = "";
     $("pvTheirPct").textContent = `${invoice.split.theirPct}%`;
@@ -107,12 +107,12 @@ function updatePreview(invoice, parts) {
       `${invoice.split.with} (${invoice.split.theirPct}% / ${fmtAmt(parts.theirs, cur)})`;
   } else {
     $("pvTheirsWrap").style.display = "none";
-    $("pvSplit").textContent = `You (100% / ${fmtAmt(parts.mine, cur)}) — no split`;
+    $("pvSplit").textContent = `You (100% / ${fmtAmt(parts.mine, cur)}), no split`;
   }
   $("pvFoot").textContent =
     invoice.amount != null
       ? "Atomic settlement ready · verified back from Horizon after payment"
-      : "Type an amount make TalkPay see am — no guessing";
+      : "Type an amount make TalkPay see am, no guessing";
 }
 // --- Freighter wallet connect (real, testnet-only) -------------------------
 const truncAddr = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -126,10 +126,10 @@ function renderConnectBtn() {
   btn.classList.toggle("connected", Boolean(freighterAddress));
   if (freighterAddress) {
     btn.innerHTML = `<i class="dot"></i> ${esc(truncAddr(freighterAddress))}`;
-    btn.title = `Freighter connected (testnet): ${freighterAddress} — click to disconnect`;
+    btn.title = `Freighter connected (testnet): ${freighterAddress}, click to disconnect`;
   } else if (freighterAvailable === false) {
     btn.textContent = "Install Freighter";
-    btn.title = "Freighter extension not detected — demo wallets below need no install";
+    btn.title = "Freighter extension not detected, demo wallets below need no install";
   } else {
     btn.textContent = "▣ Connect Wallet";
     btn.title = "Connect Freighter (Stellar testnet)";
@@ -178,7 +178,7 @@ async function connectFreighter() {
   if (!api?.requestAccess) {
     setWalletStatus(
       `Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a> ` +
-        `to pay from your own testnet wallet — or use the Friendbot demo wallets below, no install needed.`,
+        `to pay from your own testnet wallet, or use the Friendbot demo wallets below, no install needed.`,
       "warn",
     );
     document.getElementById("settlement").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
@@ -191,12 +191,12 @@ async function connectFreighter() {
     const { isConnected, error: connErr } = await api.isConnected();
     if (connErr || !isConnected) {
       freighterAvailable = false;
-      setWalletStatus(`Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a> — or use the demo wallets below.`, "warn");
+      setWalletStatus(`Freighter extension no dey this browser. <a href="https://www.freighter.app/" target="_blank" rel="noopener">Install Freighter</a>, or use the demo wallets below.`, "warn");
       return;
     }
     const { address, error } = await api.requestAccess();
     if (error) throw new Error(error.message || "Freighter access was declined");
-    if (!address) throw new Error("Freighter returned no address — unlock it and try again");
+    if (!address) throw new Error("Freighter returned no address, unlock it and try again");
     const net = await freighterNetworkOk(api);
     freighterAddress = address;
     localStorage.setItem(LS_FREIGHTER, address);
@@ -233,7 +233,7 @@ function setVoiceStatus(html, cls = "") {
 $("micBtn").addEventListener("click", () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    setVoiceStatus("🎙 Voice input no dey this browser — use Chrome or Edge make you fit talk am. Typing still works full-time.", "warn");
+    setVoiceStatus("🎙 Voice input no dey this browser, use Chrome or Edge make you fit talk am. Typing still works full-time.", "warn");
     return;
   }
   if (listening && recognition) { recognition.stop(); return; }
@@ -258,10 +258,10 @@ $("micBtn").addEventListener("click", () => {
   };
   recognition.onerror = (event) => {
     const msg = event.error === "not-allowed" || event.error === "service-not-allowed"
-      ? "Microphone permission denied — allow mic access for this site, or type am instead."
+      ? "Microphone permission denied, allow mic access for this site, or type am instead."
       : event.error === "no-speech"
-        ? "I no hear anything — try again, talk clear near the mic."
-        : `Voice input error (${event.error}) — typing still works.`;
+        ? "I no hear anything, try again, talk clear near the mic."
+        : `Voice input error (${event.error}), typing still works.`;
     setVoiceStatus(`🎙 ${msg}`, "warn");
   };
   recognition.onend = () => {
@@ -270,12 +270,12 @@ $("micBtn").addEventListener("click", () => {
     $("micBtn").textContent = "🎙";
     if (finalText.trim()) {
       $("instruction").value = finalText.trim();
-      setVoiceStatus(`✅ Heard: “${esc(finalText.trim())}” — parsing am now.`, "ok");
+      setVoiceStatus(`✅ Heard: “${esc(finalText.trim())}”, parsing am now.`, "ok");
       doParse();
     }
   };
   try { recognition.start(); }
-  catch { setVoiceStatus("🎙 Voice input could not start — typing still works.", "warn"); }
+  catch { setVoiceStatus("🎙 Voice input could not start, typing still works.", "warn"); }
 });
 
 // --- 1. Parse -------------------------------------------------------------
@@ -287,11 +287,11 @@ function doParse() {
   setStep(1);
   $("parsed").innerHTML = `
     <dl class="kv">
-      <dt>Payer</dt><dd>${esc(invoice.recipient ?? "— not found, type it below")}</dd>
-      <dt>Amount</dt><dd>${invoice.amount != null ? `${invoice.amount} ${esc(invoice.currency)}` : "— not found"}</dd>
-      <dt>Purpose</dt><dd>${esc(invoice.memo ?? "—")}</dd>
-      ${invoice.split ? `<dt>Split</dt><dd>Me ${invoice.split.minePct}% (${parts.mine}) · ${esc(invoice.split.with)} ${invoice.split.theirPct}% (${parts.theirs}) — atomic, one tx</dd>` : ""}
-      <dt>Understood</dt><dd>${esc(invoice.confidence.join(", ") || "nothing yet — try an example")}</dd>
+      <dt>Payer</dt><dd>${esc(invoice.recipient ?? ",  not found, type it below")}</dd>
+      <dt>Amount</dt><dd>${invoice.amount != null ? `${invoice.amount} ${esc(invoice.currency)}` : ",  not found"}</dd>
+      <dt>Purpose</dt><dd>${esc(invoice.memo ?? ", ")}</dd>
+      ${invoice.split ? `<dt>Split</dt><dd>Me ${invoice.split.minePct}% (${parts.mine}) · ${esc(invoice.split.with)} ${invoice.split.theirPct}% (${parts.theirs}), atomic, one tx</dd>` : ""}
+      <dt>Understood</dt><dd>${esc(invoice.confidence.join(", ") || "nothing yet, try an example")}</dd>
     </dl>`;
   if (invoice.recipient) $("recipientName").value = invoice.recipient;
   if (invoice.amount != null) $("amount").value = invoice.amount;
@@ -329,7 +329,7 @@ function renderInvoices(statuses = {}) {
           (i) => `<dt>#${esc(i.id)}</dt><dd>${esc(i.amount)} ${esc(i.asset)} · ${esc(i.payer || "")} · <strong>${esc(statuses[i.id] ?? i.status ?? "unpaid")}</strong><br><code>${esc(i.muxed)}</code></dd>`,
         )
         .join("")}</dl>`
-    : `<p class="muted">No invoices yet — generate a payment request above.</p>`;
+    : `<p class="muted">No invoices yet, generate a payment request above.</p>`;
 }
 async function refreshInvoices() {
   const all = loadInvoices();
@@ -362,7 +362,7 @@ function doRequest() {
   const asset = $("asset").value;
   const memo = $("memo").value.trim().slice(0, 28);
   if (!/^G[A-Z2-7]{55}$/.test(base)) {
-    alert("Enter a valid Stellar address (starts with G, 56 chars) — or generate demo wallets below and I'll fill it in.");
+    alert("Enter a valid Stellar address (starts with G, 56 chars), or generate demo wallets below and I'll fill it in.");
     return;
   }
   if (!amount || Number(amount) <= 0) {
@@ -482,14 +482,14 @@ async function prepareSplitPayment(sourceAddress) {
   const amount = Number($("amount").value.trim());
   const assetCode = $("asset").value;
   const memo = ($("memo").value.trim() || "TalkPay: invoice").slice(0, 28);
-  if (!(amount > 0)) throw new Error("Check the amount first — e must pass 0.");
+  if (!(amount > 0)) throw new Error("Check the amount first, e must pass 0.");
   const issuer = $("destination").value.trim() || demoMe?.publicKey();
   if (!/^G[A-Z2-7]{55}$/.test(issuer || "")) {
     throw new Error("Enter your Stellar address (issuer) above, or generate demo wallets to fill it in.");
   }
   const split = lastInvoice?.split;
   if (split && !demoCollaborator) {
-    throw new Error(`This invoice splits with ${split.with}, but no collaborator address yet — generate demo wallets (creates one) so both shares land atomically.`);
+    throw new Error(`This invoice splits with ${split.with}, but no collaborator address yet, generate demo wallets (creates one) so both shares land atomically.`);
   }
   let totalUnits = amount;
   let quoteNote = "";
@@ -498,13 +498,13 @@ async function prepareSplitPayment(sourceAddress) {
     totalUnits = quote.xlmAmount;
     quoteNote =
       `<dt>Quote</dt><dd>$${amount} = ${quote.xlmAmount} XLM @ ${quote.xlmPerUsd} XLM/USD ` +
-      `(${esc(quote.source)}, ${esc(quote.quotedAt)}) — XLM fallback, labelled</dd>`;
+      `(${esc(quote.source)}, ${esc(quote.quotedAt)}), XLM fallback, labelled</dd>`;
   }
   let sourceAccount;
   try {
     sourceAccount = await server.loadAccount(sourceAddress);
   } catch {
-    throw new Error(`Payer account ${truncAddr(sourceAddress)} not found on testnet — fund it with testnet XLM first (Friendbot).`);
+    throw new Error(`Payer account ${truncAddr(sourceAddress)} not found on testnet, fund it with testnet XLM first (Friendbot).`);
   }
   if (assetCode === "USDC") {
     const line = sourceAccount.balances.find(
@@ -550,7 +550,7 @@ async function showReceipt(result, payments, assetCode, quoteNote, via) {
     <dl class="kv">
       ${quoteNote}
       ${payments.map((p) => `<dt>${esc(p.label)}</dt><dd>${esc(p.amount)} ${assetCode} → <code>${esc(p.to)}</code></dd>`).join("")}
-      <dt>Memo</dt><dd>${esc(fetched.memo ?? "—")}</dd>
+      <dt>Memo</dt><dd>${esc(fetched.memo ?? ", ")}</dd>
       <dt>Verification</dt><dd>asset-exact op check: ${verification.ok ? "PASS" : "FAIL"}</dd>
       <dt>Tx hash</dt><dd><code>${esc(result.hash)}</code></dd>
       <dt>Explorer</dt><dd><a href="https://stellar.expert/explorer/testnet/tx/${esc(result.hash)}" target="_blank" rel="noopener">View on Stellar Expert (testnet)</a></dd>
@@ -588,7 +588,7 @@ $("freighterPayBtn").addEventListener("click", async () => {
   $("receipt").textContent = "Preparing atomic split for Freighter…";
   try {
     const net = await freighterNetworkOk(api);
-    if (!net.ok) { warnWrongNetwork(net.network); $("receipt").textContent = "Payment not signed — Freighter network is not Testnet."; return; }
+    if (!net.ok) { warnWrongNetwork(net.network); $("receipt").textContent = "Payment not signed, Freighter network is not Testnet."; return; }
     const { tx, payments, assetCode, quoteNote } = await prepareSplitPayment(freighterAddress);
     $("receipt").textContent = "Approve the atomic split in Freighter…";
     const { signedTxXdr, error } = await api.signTransaction(tx.toXDR(), {

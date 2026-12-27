@@ -1,7 +1,7 @@
 # TalkPay MCP server
 
 Agent-callable Pidgin invoicing on Stellar testnet. **Never holds keys,
-never signs** — it parses, builds payment requests, prepares *unsigned*
+never signs**, it parses, builds payment requests, prepares *unsigned*
 atomic split transactions for human review, and verifies payments
 read-only via Horizon.
 
@@ -44,7 +44,7 @@ MCP client config (e.g. Claude Desktop / Cursor):
 → tools/call parse_invoice
   {"instruction":"Abeg charge Tunde 20 dollars for video work"}
 ← {"invoice":{"recipient":"Tunde","amount":20,"currency":"USD",
-    "memo":"video work","split":null,...}}
+    "memo":"video work","split":null...}}
 
 → tools/call create_payment_request
   {"instruction":"Invoice Amara $50 for logo, split 70/30 with Tunde",
@@ -66,8 +66,8 @@ MCP client config (e.g. Claude Desktop / Cursor):
 → tools/call check_payment
   {"txHash":"e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079"}
 ← {"successful":true,"memo":"TalkPay: logo","payments":[
-    {"amount":"312.9134925","asset":"XLM",...},
-    {"amount":"134.1057825","asset":"XLM",...}]}
+    {"amount":"312.9134925","asset":"XLM"...},
+    {"amount":"134.1057825","asset":"XLM"...}]}
 ```
 
 This is the "Agents got wallets" track, inverted: instead of another

@@ -11,21 +11,21 @@
 **[🧾 Atomic-split proof tx](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079)** ·
 **[🤖 MCP tools for agents](mcp/README.md)**
 
-100M+ people do business in Nigerian Pidgin — over chat, in voice notes,
+100M+ people do business in Nigerian Pidgin, over chat, in voice notes,
 in "abeg charge am" messages. No Stellar invoice tool speaks their
 language. **TalkPay does.**
 
 Type an invoice the way you'd say it. TalkPay parses it, turns it into a
 Stellar payment request (link + QR + WhatsApp share), splits the money
-with your collaborator **atomically — both shares, one transaction, one
-hash** — and verifies settlement on-chain. Humans use the web app.
+with your collaborator **atomically, both shares, one transaction, one
+hash**, and verifies settlement on-chain. Humans use the web app.
 AI agents use the MCP server. Nobody holds anybody's keys.
 
 > 🗣️ *"Invoice Amara $50 for logo, split 70/30 with Tunde"*
 > → parsed invoice → SEP-7 request + QR → **one tx, two payment ops
 > (35 / 15)** → Horizon-verified receipt ✅
 >
-> 🗣️ *"Abeg charge Tunde 20 dollars for video work"* — understood too.
+> 🗣️ *"Abeg charge Tunde 20 dollars for video work"*, understood too.
 > 59/60 on our Pidgin eval corpus.
 
 Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
@@ -38,7 +38,7 @@ Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
 |---|---|
 | Live app | [biggbotex.github.io/Talkpay](https://biggbotex.github.io/Talkpay/) |
 | 🎬 Demo video | [Watch on YouTube (102s)](https://youtu.be/EYvA7GR9bWw) |
-| Atomic split proof tx | [`e5beead5…a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079) — see proof table below |
+| Atomic split proof tx | [`e5beead5…a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079), see proof table below |
 | One-command demo | `npm install && npm run demo` (fresh testnet accounts, new proof tx) |
 | Tests + parser eval | `npm test` (parser/core tests + 60-phrase Pidgin eval) |
 | MCP agent tools | `npm run test:mcp` (real JSON-RPC round trips) |
@@ -48,16 +48,16 @@ Built during **Stellar Hacks: Full Orbit** (DoraHacks), connecting two
 
 | Tx | What it proves |
 |---|---|
-| [`62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822`](https://stellar.expert/explorer/testnet/tx/62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822) | **Final-demo tx (24 Dec 2026, shown in demo video)**: $50 logo invoice, 70/30 atomic split — 308.8489635 XLM → issuer + 132.3638415 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6409477, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.8242561 XLM/USD (testnet order book, 2026-12-24) — XLM fallback, labelled. |
-| [`e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079) | **Atomic split**: $50 logo invoice, 70/30 — 312.9134925 XLM → issuer + 134.1057825 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6407756, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.9403855 XLM/USD (testnet order book, 2026-12-23). |
+| [`62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822`](https://stellar.expert/explorer/testnet/tx/62a6359508afc4af82808a30c09a1ea9f67eb93801f24683a7016d4c33d3c822) | **Final-demo tx (24 Dec 2026, shown in demo video)**: $50 logo invoice, 70/30 atomic split, 308.8489635 XLM → issuer + 132.3638415 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6409477, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.8242561 XLM/USD (testnet order book, 2026-12-24), XLM fallback, labelled. |
+| [`e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079`](https://stellar.expert/explorer/testnet/tx/e5beead5af03820266e57376ccbf37ad7bdbf81bb9695c37a2f2e2755d17a079) | **Atomic split**: $50 logo invoice, 70/30, 312.9134925 XLM → issuer + 134.1057825 XLM → Tunde in ONE tx, memo `TalkPay: logo`, ledger 6407756, verified op-by-op asset-exact via Horizon. XLM amount = $50 at quoted 8.9403855 XLM/USD (testnet order book, 2026-12-23). |
 | [`60facec5…9c46`](https://stellar.expert/explorer/testnet/tx/60facec5f63c9dc69b4789ab9e71cead4f5a2582d13f02bd659162aac4889c46) | Circle testnet USDC trustline (payer). Issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, verified against Circle + Stellar docs. |
-| [`03eeeff0…a5a`](https://stellar.expert/explorer/testnet/tx/03eeeff0d8db1c228aad0135ab957bb25497402840a08c8594b2430893a62a5a) | First MVP payment (15 XLM, single share) — superseded by the atomic split above. |
+| [`03eeeff0…a5a`](https://stellar.expert/explorer/testnet/tx/03eeeff0d8db1c228aad0135ab957bb25497402840a08c8594b2430893a62a5a) | First MVP payment (15 XLM, single share), superseded by the atomic split above. |
 
 **USDC honesty:** trustlines, SEP-7 `asset_code`/`asset_issuer` links and
 asset-exact verification are implemented and exercised. A fresh demo
 payer holds 0 testnet USDC because Circle's faucet
 ([faucet.circle.com](https://faucet.circle.com)) is captcha-gated and
-cannot be scripted — so the demo settles the same atomic split in XLM at
+cannot be scripted, so the demo settles the same atomic split in XLM at
 a sourced Horizon quote, clearly labelled. Fund the payer at the faucet
 and the identical code path settles 35/15 in USDC. No fake USDC tx.
 
@@ -68,7 +68,7 @@ payment across bank transfers and screenshots. Nigerian Pidgin is how
 100M+ people actually do business; no Stellar invoice tool speaks it.
 Stellar settles in ~5 seconds for a fraction of a cent, with stablecoins
 for dollar pricing. TalkPay is the agent layer between the chat message
-and the chain — no custody, no mainnet keys held, ever.
+and the chain, no custody, no mainnet keys held, ever.
 
 ## How it works
 
@@ -94,7 +94,7 @@ Verification ── Horizon fetch, asset-exact op check, receipt +
 
 **Agent surface:** `mcp/server.mjs` exposes `parse_invoice`,
 `create_payment_request`, `check_payment`, `prepare_atomic_split`
-(unsigned XDR only) over MCP stdio — see [mcp/README.md](mcp/README.md).
+(unsigned XDR only) over MCP stdio, see [mcp/README.md](mcp/README.md).
 Inverted agent payments: invoices agents can create and pay, not another
 x402 paywall.
 
@@ -123,7 +123,7 @@ share; Horizon verification + lifecycle polling; MCP server with real
 tool calls; measured parser eval.
 
 **Simplified / not yet:**
-- Parser is **rule-based, not an LLM** — deterministic and measured
+- Parser is **rule-based, not an LLM**, deterministic and measured
   (59/60 on our own 60-phrase corpus, incl. must-ask ambiguous cases;
   known failure: multi-invoice sentences). LLM front-end, same schema,
   is next.
